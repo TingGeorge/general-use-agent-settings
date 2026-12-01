@@ -20,6 +20,22 @@ The page's look follows the user's artifact style rules (`~/.claude/rules/artifa
 what the page must achieve, not a fixed layout: every codebase has a different shape, so design the
 page around this one.
 
+## The agent sweep comes first
+
+Before the user reads anything, an agent has reviewed all of the code once and its findings are
+fixed. The levels then say what the user still checks against their own design: an agent can find
+bugs, but only the user knows whether the code does what they meant. Who wrote the code decides
+where the sweep stands:
+
+- **Built through the user's own process** (each part reviewed by a fresh agent, with tests, when it
+  was finished): the sweep is already done. Those reviews each saw one part, so the seams between
+  parts (the calls and data passed between modules) were never reviewed as a whole. One review of
+  just those seams is left, and it goes to level 3.
+- **Written by someone else** (a teammate's PR, an unfamiliar codebase): an agent sweeps the whole
+  diff or project first. Level 2 matters more, because the existing tests' expected values are the
+  author's, not the user's. With no design of their own to compare against, the user may need to
+  move "maybe" files up to must-read.
+
 ## The three levels
 
 The unit is the **file**. Never plan by line numbers: they make the plan noisy and go stale.
@@ -28,7 +44,7 @@ The unit is the **file**. Never plan by line numbers: they make the plan noisy a
   the functions other modules call) and the files where the user's own decisions live even if they
   are helpers (agent or harness setup, prompts, security boundaries). Mark promoted helpers with `*`
   and say in one line why they were promoted.
-  The user reads these first; an agent reviews them again afterwards for details a human read misses.
+  The user reads these and checks them against their own design.
 - **Level 1, maybe.** Important helpers the user will naturally click into while reading a main file.
   If the user does not read one, it goes to the agent.
 - **Level 2, verify by tests.** Logic whose correctness can be stated as "this input → this result":
@@ -36,24 +52,26 @@ The unit is the **file**. Never plan by line numbers: they make the plan noisy a
   does not read the code; they decide the expected results, and those become tests. Expected values
   in existing tests were set by agents and are not answers.
 - **Level 3, agent reviews.** Everything else: plumbing, glue, small private functions that level 1
-  files skip, "maybe" files the user did not read, and the level 1 re-review. The user reads only the
-  findings.
+  files skip, "maybe" files the user did not read, and the seam review when the sweep was done at
+  build time. The user does not read these; they see only the findings.
 
 Any file can move level. The split is a draft to discuss, not a verdict.
 
 ## Before building the page
 
-1. Read the target: module folders, each file's line count, each module's main functions, and which
+1. Ask who wrote the code (see the agent sweep above) unless the user already said.
+2. Read the target: module folders, each file's line count, each module's main functions, and which
    functions modules call on each other with what arguments and return data.
-2. Propose the split in the chat as a picture (files grouped by module, styled by level) with a few
+3. Propose the split in the chat as a picture (files grouped by module, styled by level) with a few
    rows of reasoning. Let the user move files between levels before anything is built.
-3. Then build the page, check it in a browser, and save it in the project (look for an existing
+4. Then build the page, check it in a browser, and save it in the project (look for an existing
    `docs/review/` or similar; ask if there is no obvious place).
 
 ## What the page must show
 
 Start with the overview: one sentence on the method and how many files and roughly how many lines sit
-in each level. The user should see at a glance how much reading they signed up for.
+in each level, and one line on where the agent sweep stands (done at build time with only the seams
+left, or still to do). The user should see at a glance how much reading they signed up for.
 
 **The file map is the main picture.** Each module is a labelled frame around its file boxes; each box
 says `file · what it is for` in a few words; the box style shows the level. Keep the level styles the

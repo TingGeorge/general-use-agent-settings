@@ -7,7 +7,7 @@ Personal Claude Code skills and rules I use daily.
 
 Task-specific instructions Claude loads when a request matches. To use one, copy its folder into `~/.claude/skills/`.
 
-- **[review-levels](skills/review-levels/SKILL.md)** — Splits a code review into three levels so you read only what matters: level 1 files you read yourself (an agent reviews them again after you), level 2 behaviour you pin down as "this input → this result" so it becomes tests, and level 3 that an agent reviews alone. It works per file, never per line, proposes the split in chat first so you can move files between levels, then builds one picture-first page: a file map coloured by level with a short read list under each must-read file, a diagram of what modules call on each other, and one short section per level. It only makes the plan; how the levels are carried out is up to you. User-invoked only (`/review-levels`).
+- **[review-levels](skills/review-levels/SKILL.md)** — Splits a code review into three levels so you read only what matters, after an agent has swept all of the code once (at build time if you built it through your own process, otherwise first): level 1 files you read yourself against your design, level 2 behaviour you pin down as "this input → this result" so it becomes tests, and level 3 that an agent reviews alone. It works per file, never per line, proposes the split in chat first so you can move files between levels, then builds one picture-first page: a file map coloured by level with a short read list under each must-read file, a diagram of what modules call on each other, and one short section per level. It only makes the plan; how the levels are carried out is up to you. User-invoked only (`/review-levels`).
 
 ## Rules
 
