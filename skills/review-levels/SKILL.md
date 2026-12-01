@@ -1,11 +1,14 @@
 ---
 name: review-levels
-description: Plan a code review split into three levels so the user reads only what matters, and show the plan as one picture-first page. The user reads level 1 themself, defines expected results for level 2 (an agent turns them into tests), and leaves level 3 to an agent. User-invoked only.
+description: Plan a review of backend code split into three levels so the user reads only what matters, and show the plan as one picture-first page. The user reads level 1 themself, defines expected results for level 2 (an agent turns them into tests), and leaves level 3 to an agent. User-invoked only.
 disable-model-invocation: true
 argument-hint: "[folder, branch, diff or PR to review]"
 ---
 
 # Review levels
+
+This skill is for **backend code**. When a project has separate frontend and backend folders, the
+user names the backend folder to review.
 
 The user designed the system and knows what they care about. They do not want a full line-by-line
 review or a heavy formal process. This skill decides **what the user must read, what tests can prove,
@@ -74,7 +77,9 @@ their own decisions are must-read, important helpers are "maybe", the rest goes 
      "an agent built it through my process (each part reviewed by a fresh agent, with tests)",
      "a teammate or someone else wrote it", "a mix". This decides whether the agent sweep is already
      done (see above).
-   - What to review, only if the request did not say: the whole project, a folder, a branch or a PR.
+   - What to review, only if the request did not say: a folder, a branch or a PR. If the project has
+     separate frontend and backend folders, offer the backend folders you found. If frontend and
+     backend are not separated, say so and ask the user how to scope it; do not guess.
 2. **Read the target:** module folders, each file's line count, each module's main functions, and
    which functions modules call on each other with what arguments and return data.
 3. **Second popup: what matters most to the user.** Ask after reading, so the options name what this
@@ -85,7 +90,7 @@ their own decisions are must-read, important helpers are "maybe", the rest goes 
    - AI: model and agent harness setup; prompts; tool definitions; cost and limits;
    - safety: auth, keys and secrets; data that must not be lost or corrupted; error handling and
      error codes; cancellation and concurrency.
-   Drop themes this code does not have, and add ones it does (UI state, migrations, payments...).
+   Drop themes this code does not have, and add ones it does (migrations, queues, payments...).
    What the user picks pulls the matching files up: to level 1 if judging them needs their design,
    to level 2 if "this input → this result" can settle it.
 4. **Third popup, only if something is still unclear,** grounded in the code:
