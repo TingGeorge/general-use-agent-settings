@@ -92,7 +92,9 @@ their own decisions are must-read, important helpers are "maybe", the rest goes 
      error codes; cancellation and concurrency.
    Drop themes this code does not have, and add ones it does (migrations, queues, payments...).
    What the user picks pulls the matching files up: to level 1 if judging them needs their design,
-   to level 2 if "this input → this result" can settle it.
+   to level 2 if "this input → this result" can settle it. Level 1 stays about the size of the main
+   files plus a few promoted helpers. If the picks would make it clearly bigger, prefer level 2 for
+   what tests can settle, and ask in the next popup before promoting the rest.
 4. **Third popup, only if something is still unclear,** grounded in the code:
    - a borderline file ("`agent.ts` sets up the harness: read it yourself, or leave it to the
      agent?");
@@ -121,8 +123,20 @@ same across every review so the user recognises them without reading the legend:
 - level 2: green
 - level 3: grey
 
-Under each must-read box, list what to read: one item per line, short, scannable, with a light marker
-so the list visibly belongs to its box. Rules for the list, learned the hard way:
+Under each must-read box, inside the map itself, list what to read: two to four items, the ones that
+carry the design, one per line, with a light marker so the list visibly belongs to its box. Never
+move these lists out of the map into a separate section; the full read and skip lists go in the
+level 1 table further down. This fragment shows the rule, not a layout to copy:
+
+```
+┌──────────────────────────┐
+│ index.ts · request flow  │
+└──────────────────────────┘
+┃ generate()
+┃ type Ending
+```
+
+Rules for the list, learned the hard way:
 
 - Give real names, never descriptions of what the code does ("stdin exit" is not a name).
 - Function names end in `()`. Anything that is not a function says what it is: `type X`, a constant,
@@ -131,11 +145,22 @@ so the list visibly belongs to its box. Rules for the list, learned the hard way
   many items to list cleanly, list what to read and move what to skip into the table below.
 - Each box links to its entry further down the page.
 
-**Show how modules talk to each other** when the code has more than a couple of modules: who calls
-whom, the function signatures, and the shape of the data passed (fields of returned objects, allowed
-values of options). Signatures go on the arrows; data shapes go in a note beside the module. If one
-diagram would need crossing arrows, split it, for example main flow in one and shared helpers in
-another. Say in one line what the diagrams leave out (outside services, other processes).
+**Show how modules talk to each other** when the code has more than a couple of modules. The nodes
+are **modules** (folders, or shared files used by several modules), never individual functions. Draw
+only calls that cross a module boundary; calls inside one module stay out. The called function's
+signature goes on the arrow; the shape of the data it returns (fields of returned objects, allowed
+values of options) goes in a note beside the module that returns it. This fragment shows the rule,
+not a layout to copy:
+
+```
+[ generate/ ] ── openMemory(noteFolder, opts) ──▶ [ memory/ ]
+                                                  returns Memory = { sessionStore, resume, ... }
+(buildPrompt() is called inside generate/, so it is not drawn)
+```
+
+If one diagram would need crossing arrows, split it, for example the main flow in one and the shared
+helpers in another, where letters on the arrows can point to a key of the shared functions. Say in
+one line what the diagrams leave out (outside services, other processes).
 
 **Then one section per level**, each with a one-sentence lead saying what the user does there:
 
