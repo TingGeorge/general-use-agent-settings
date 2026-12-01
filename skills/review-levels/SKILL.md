@@ -59,13 +59,22 @@ Any file can move level. The split is a draft to discuss, not a verdict.
 
 ## Before building the page
 
-1. Ask who wrote the code (see the agent sweep above) unless the user already said.
+Ask the user with the popup question tool (`AskUserQuestion`), not in plain chat text: one popup with
+all the open questions at once, each with ready-made options so the user can answer by clicking.
+Skip any question the user already answered in their request. Use plain chat only when the tool is
+not available.
+
+1. Ask what is not clear yet, in one popup:
+   - who wrote the code: built through the user's own process, or by someone else (see the agent
+     sweep above);
+   - what to review, if not given: the whole project, a folder, a branch or a PR;
+   - where to save the page, if the project has no obvious place such as `docs/review/`.
 2. Read the target: module folders, each file's line count, each module's main functions, and which
    functions modules call on each other with what arguments and return data.
 3. Propose the split in the chat as a picture (files grouped by module, styled by level) with a few
-   rows of reasoning. Let the user move files between levels before anything is built.
-4. Then build the page, check it in a browser, and save it in the project (look for an existing
-   `docs/review/` or similar; ask if there is no obvious place).
+   rows of reasoning, then ask in a popup whether to build it as is or move files first. If the user
+   wants to move files, take their changes and ask again.
+4. Then build the page, check it in a browser, and save it.
 
 ## What the page must show
 
