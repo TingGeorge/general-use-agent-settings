@@ -57,24 +57,36 @@ The unit is the **file**. Never plan by line numbers: they make the plan noisy a
 
 Any file can move level. The split is a draft to discuss, not a verdict.
 
-## Before building the page
+## Before building the page: ask, don't assume
 
-Ask the user with the popup question tool (`AskUserQuestion`), not in plain chat text: one popup with
-all the open questions at once, each with ready-made options so the user can answer by clicking.
-Skip any question the user already answered in their request. Use plain chat only when the tool is
-not available.
+Do not fill gaps with defaults, and do not count on the user remembering which details to mention.
+Ask short, simple questions so you know their situation and what they want before you decide
+anything. Ask with the popup question tool (`AskUserQuestion`), not in plain chat text: each question
+one short sentence, with ready-made options to click (your recommendation first), at most four
+questions per popup. Use plain chat only when the tool is not available.
 
-1. Ask what is not clear yet, in one popup:
-   - who wrote the code: built through the user's own process, or by someone else (see the agent
-     sweep above);
+1. **First popup, before reading the code.** Ask what you cannot know from the request:
+   - who wrote the code: built through the user's own process, by someone else, or a mix (see the
+     agent sweep above);
    - what to review, if not given: the whole project, a folder, a branch or a PR;
+   - what they care about most here (multi-select), for example the main flow, security and secrets,
+     data that must not be lost, cost, error handling;
+   - how much they want to read themself: only the main files, a normal amount, or thorough.
+2. **Read the target:** module folders, each file's line count, each module's main functions, and
+   which functions modules call on each other with what arguments and return data.
+3. **Second popup, about what you found.** Ask about the calls you cannot make alone, grounded in the
+   code, for example:
+   - a borderline file ("`agent.ts` sets up the harness: read it yourself, or leave it to the
+     agent?");
+   - whether there is a design to compare against: only in their head, a design document you found
+     (name it), or none;
+   - whether to trust the existing tests' expected values, when the code is not the user's own;
    - where to save the page, if the project has no obvious place such as `docs/review/`.
-2. Read the target: module folders, each file's line count, each module's main functions, and which
-   functions modules call on each other with what arguments and return data.
-3. Propose the split in the chat as a picture (files grouped by module, styled by level) with a few
-   rows of reasoning, then ask in a popup whether to build it as is or move files first. If the user
-   wants to move files, take their changes and ask again.
-4. Then build the page, check it in a browser, and save it.
+   Skip this popup if nothing is unclear.
+4. **Propose the split** in the chat as a picture (files grouped by module, styled by level) with a
+   few rows of reasoning, then ask in a popup whether to build it as is or move files first. If the
+   user wants changes, take them and ask again.
+5. **Build the page,** check it in a browser, and save it.
 
 ## What the page must show
 
