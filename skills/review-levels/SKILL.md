@@ -62,31 +62,44 @@ Any file can move level. The split is a draft to discuss, not a verdict.
 Do not fill gaps with defaults, and do not count on the user remembering which details to mention.
 Ask short, simple questions so you know their situation and what they want before you decide
 anything. Ask with the popup question tool (`AskUserQuestion`), not in plain chat text: each question
-one short sentence, with ready-made options to click (your recommendation first), at most four
-questions per popup. Use plain chat only when the tool is not available.
+one short sentence in the user's language, with ready-made options to click (your recommendation
+first), at most four questions per popup. Use plain chat only when the tool is not available.
 
-1. **First popup, before reading the code.** Ask what you cannot know from the request:
-   - who wrote the code: built through the user's own process, by someone else, or a mix (see the
-     agent sweep above);
-   - what to review, if not given: the whole project, a folder, a branch or a PR;
-   - what they care about most here (multi-select), for example the main flow, security and secrets,
-     data that must not be lost, cost, error handling;
-   - how much they want to read themself: only the main files, a normal amount, or thorough.
+Do not ask how much the user wants to read. That is fixed: the main files plus the helpers that carry
+their own decisions are must-read, important helpers are "maybe", the rest goes to tests or the agent.
+
+1. **First popup, before reading the code.**
+   - Where the code under review came from. This is about the code being reviewed (this diff, PR or
+     set of files), not who owns the project. Say so in the question, and give options such as:
+     "an agent built it through my process (each part reviewed by a fresh agent, with tests)",
+     "a teammate or someone else wrote it", "a mix". This decides whether the agent sweep is already
+     done (see above).
+   - What to review, only if the request did not say: the whole project, a folder, a branch or a PR.
 2. **Read the target:** module folders, each file's line count, each module's main functions, and
    which functions modules call on each other with what arguments and return data.
-3. **Second popup, about what you found.** Ask about the calls you cannot make alone, grounded in the
-   code, for example:
+3. **Second popup: what matters most to the user.** Ask after reading, so the options name what this
+   code really has. Make the options concrete, never vague words like "quality". Use up to three
+   multi-select questions grouped by theme, four options each, for example:
+   - interfaces and data: API routes and request/response schemas; data schemas and file formats;
+     what modules pass each other; calls to outside services;
+   - AI: model and agent harness setup; prompts; tool definitions; cost and limits;
+   - safety: auth, keys and secrets; data that must not be lost or corrupted; error handling and
+     error codes; cancellation and concurrency.
+   Drop themes this code does not have, and add ones it does (UI state, migrations, payments...).
+   What the user picks pulls the matching files up: to level 1 if judging them needs their design,
+   to level 2 if "this input → this result" can settle it.
+4. **Third popup, only if something is still unclear,** grounded in the code:
    - a borderline file ("`agent.ts` sets up the harness: read it yourself, or leave it to the
      agent?");
-   - whether there is a design to compare against: only in their head, a design document you found
-     (name it), or none;
-   - whether to trust the existing tests' expected values, when the code is not the user's own;
+   - the design to compare against: only in their head, a design document you found (name it), or
+     none;
+   - whether to trust the existing tests' expected values, when the code is not built through the
+     user's process;
    - where to save the page, if the project has no obvious place such as `docs/review/`.
-   Skip this popup if nothing is unclear.
-4. **Propose the split** in the chat as a picture (files grouped by module, styled by level) with a
+5. **Propose the split** in the chat as a picture (files grouped by module, styled by level) with a
    few rows of reasoning, then ask in a popup whether to build it as is or move files first. If the
    user wants changes, take them and ask again.
-5. **Build the page,** check it in a browser, and save it.
+6. **Build the page,** check it in a browser, and save it.
 
 ## What the page must show
 
