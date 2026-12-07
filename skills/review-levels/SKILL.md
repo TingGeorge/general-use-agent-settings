@@ -1,6 +1,6 @@
 ---
 name: review-levels
-description: Plan a review of backend code split into three levels so the user reads only what matters, and show the plan as one picture-first page. The user reads level 1 themself, defines expected results for level 2 (an agent turns them into tests), and leaves level 3 to an agent. User-invoked only.
+description: Plan a review of backend code split into three levels so the user reads only what matters, and show the plan as one picture-first page. The user reads level 1 line by line, verifies level 2 themself with their own agents (the page only lists what to verify), and leaves level 3 to an agent. User-invoked only.
 disable-model-invocation: true
 argument-hint: "[folder, branch, diff or PR to review]"
 ---
@@ -11,8 +11,8 @@ This skill is for **backend code**. When a project has separate frontend and bac
 user names the backend folder to review.
 
 The user designed the system and knows what they care about. They do not want a full line-by-line
-review or a heavy formal process. This skill decides **what the user must read, what tests can prove,
-and what an agent can review alone**, and shows that as a page they can follow while reviewing.
+review or a heavy formal process. This skill decides **what the user must read line by line, what the user verifies
+themself with their own agents, and what an agent can review alone**, and shows that as a page they can follow while reviewing.
 
 This skill only makes the split and the page. It does not hunt for bugs, explain the code, write
 tests or start any agents: how the levels are then carried out, and by which agents, the user decides
@@ -35,8 +35,8 @@ where the sweep stands:
   parts (the calls and data passed between modules) were never reviewed as a whole. One review of
   just those seams is left, and it goes to level 3.
 - **Written by someone else** (a teammate's PR, an unfamiliar codebase): an agent sweeps the whole
-  diff or project first. Level 2 matters more, because the existing tests' expected values are the
-  author's, not the user's. With no design of their own to compare against, the user may need to
+  diff or project first. Level 2 matters more, because nobody on the user's side has checked the
+  behaviour yet. With no design of their own to compare against, the user may need to
   move "maybe" files up to must-read.
 
 ## The three levels
@@ -47,15 +47,19 @@ The unit is the **file**. Never plan by line numbers: they make the plan noisy a
   the functions other modules call) and the files where the user's own decisions live even if they
   are helpers (agent or harness setup, prompts, security boundaries). Mark promoted helpers with `*`
   and say in one line why they were promoted.
-  The user reads these and checks them against their own design.
+  The user reads these **in full, every line**, and checks them against their own design. Because
+  every line is read, keep level 1 small: when a promoted helper's correctness can be settled by
+  checking its behaviour, prefer level 2.
 - **Level 1, maybe.** Important helpers the user will naturally click into while reading a main file.
   If the user does not read one, it goes to the agent.
-- **Level 2, verify by tests.** Logic whose correctness can be stated as "this input → this result":
-  error mapping, parsing and validation, limits and cut-offs, file formats, retention rules. The user
-  does not read the code; they decide the expected results, and those become tests. Expected values
-  in existing tests were set by agents and are not answers.
-- **Level 3, agent reviews.** Everything else: plumbing, glue, small private functions that level 1
-  files skip, "maybe" files the user did not read, and the seam review when the sweep was done at
+- **Level 2, the user verifies with their own agents.** Logic whose correctness can be stated as
+  "this situation → this result": error mapping, parsing and validation, limits and cut-offs, file
+  formats, cost and retention rules. The user does not read the code; they check its behaviour
+  themself, with their own agents. The page only lists the situations worth verifying. Do not give
+  expected results or existing tests' values, do not write tests, and do not run the verification
+  for them.
+- **Level 3, agent reviews.** Everything else: plumbing, glue, small private functions, the tests and
+  config the change touches, "maybe" files the user did not read, and the seam review when the sweep was done at
   build time. The user does not read these; they see only the findings.
 
 Any file can move level. The split is a draft to discuss, not a verdict.
@@ -69,7 +73,7 @@ one short sentence in the user's language, with ready-made options to click (you
 first), at most four questions per popup. Use plain chat only when the tool is not available.
 
 Do not ask how much the user wants to read. That is fixed: the main files plus the helpers that carry
-their own decisions are must-read, important helpers are "maybe", the rest goes to tests or the agent.
+their own decisions are must-read, important helpers are "maybe", the rest goes to the user's own verification (level 2) or the agent.
 
 1. **First popup, before reading the code.**
    - Where the code under review came from. This is about the code being reviewed (this diff, PR or
@@ -92,16 +96,14 @@ their own decisions are must-read, important helpers are "maybe", the rest goes 
      error codes; cancellation and concurrency.
    Drop themes this code does not have, and add ones it does (migrations, queues, payments...).
    What the user picks pulls the matching files up: to level 1 if judging them needs their design,
-   to level 2 if "this input → this result" can settle it. Level 1 stays about the size of the main
-   files plus a few promoted helpers. If the picks would make it clearly bigger, prefer level 2 for
-   what tests can settle, and ask in the next popup before promoting the rest.
+   to level 2 if "this situation → this result" can settle it. Level 1 stays about the size of the
+   main files plus a few promoted helpers, since it is read line by line. If the picks would make it
+   clearly bigger, prefer level 2 for what checking behaviour can settle, and ask in the next popup before promoting the rest.
 4. **Third popup, only if something is still unclear,** grounded in the code:
    - a borderline file ("`agent.ts` sets up the harness: read it yourself, or leave it to the
      agent?");
    - the design to compare against: only in their head, a design document you found (name it), or
      none;
-   - whether to trust the existing tests' expected values, when the code is not built through the
-     user's process;
    - where to save the page, if the project has no obvious place such as `docs/review/`.
 5. **Propose the split** in the chat as a picture (files grouped by module, styled by level) with a
    few rows of reasoning, then ask in a popup whether to build it as is or move files first. If the
@@ -123,10 +125,10 @@ same across every review so the user recognises them without reading the legend:
 - level 2: green
 - level 3: grey
 
-Under each must-read box, inside the map itself, list what to read: two to four items, the ones that
-carry the design, one per line, with a light marker so the list visibly belongs to its box. Never
-move these lists out of the map into a separate section; the full read and skip lists go in the
-level 1 table further down. This fragment shows the rule, not a layout to copy:
+Under each must-read box, inside the map itself, list two to four landmarks: the names that carry the
+design, one per line, with a light marker so the list visibly belongs to its box. They help the user
+find their way; the whole file is still read. Never move these lists out of the map into a separate
+section. This fragment shows the rule, not a layout to copy:
 
 ```
 ┌──────────────────────────┐
@@ -141,8 +143,7 @@ Rules for the list, learned the hard way:
 - Give real names, never descriptions of what the code does ("stdin exit" is not a name).
 - Function names end in `()`. Anything that is not a function says what it is: `type X`, a constant,
   a file name, or plain words for top-level code ("startup check (top-level code)").
-- Do not dump every name in a dense block, and do not replace names with counts. If a file has too
-  many items to list cleanly, list what to read and move what to skip into the table below.
+- Do not dump every name in a dense block, and do not replace names with counts.
 - Each box links to its entry further down the page.
 
 **Show how modules talk to each other** when the code has more than a couple of modules. The nodes
@@ -164,11 +165,12 @@ one line what the diagrams leave out (outside services, other processes).
 
 **Then one section per level**, each with a one-sentence lead saying what the user does there:
 
-- Level 1 must read: a table with the file (and line count), what it is responsible for, what to read,
-  and what to skip and which level it goes to instead. Name the skipped functions too.
+- Level 1 must read: a table with the file (and line count), what it is responsible for, and two to
+  four short points to check against the design while reading it.
 - Level 1 maybe: a short list, one line per file, saying what it is responsible for.
-- Level 2: one row per behaviour group: which file, and example situations the user should define
-  results for, concrete enough to start ("12 turns used up", "trailing slash in the URL"). Say which
+- Level 2: one row per behaviour group: which file, and the situations worth verifying, concrete
+  enough to start ("12 turns used up", "trailing slash in the URL"), written as questions without
+  answers. Say which
   ones can only be checked on real hardware or with real accounts.
 - Level 3: a short list of what the agent gets.
 
