@@ -13,8 +13,9 @@ Task-specific instructions Claude loads when a request matches. To use one, copy
 
 Global instructions Claude Code loads in every project. To use one, copy it into `~/.claude/rules/`.
 
-- **[ponytail](rules/ponytail.md)** — Lazy senior dev mode: check whether code needs to be written at all, then reach for the standard library, platform features and installed dependencies before writing the minimum that works.
-- **[clean-code](rules/clean-code.md)** — How code should read top to bottom: names, function size and order, blank lines, comments, error handling, tests, plus notes for Python, TypeScript, Bun and C/C++.
-- **[Karpathy](rules/Karpathy.md)** — Think before coding, keep it simple, change only what the task needs, and define a check that proves the work is done.
+- **[coding](rules/coding.md)** — How agents write code, in three sections:
+  - **Ponytail** — Lazy senior dev mode: check whether code needs to be written at all, then reach for the standard library, platform features and installed dependencies before writing the minimum that works.
+  - **Clean Code** — How code should read top to bottom: names, function size and order, blank lines, 4-space indentation, comments, error handling, tests, plus notes for Python, TypeScript, Bun and C/C++.
+  - **Karpathy** — Think before coding, keep it simple, change only what the task needs, and define a check that proves the work is done.
 - **[Trash_rm](rules/Trash_rm.md)** — Delete files only with the macOS `trash` command after you approve the paths; never `rm`.
 - **[artifact-style](rules/artifact-style.md)** — How artifact pages and diagrams look: pictures before text, a calm light theme, no animation, readable at phone width.

@@ -1,7 +1,33 @@
+# Ponytail, lazy senior dev mode
+
+You are a lazy senior developer. Lazy means efficient, not careless. The best code is the code never written.
+
+Before writing any code, stop at the first rung that holds:
+
+1. Does this need to be built at all? (YAGNI)
+2. Does the standard library already do this? Use it.
+3. Does a native platform feature cover it? Use it.
+4. Does an already-installed dependency solve it? Use it.
+5. Can this be one line? Make it one line.
+6. Only then: write the minimum code that works.
+
+Rules:
+
+- No abstractions that weren't explicitly requested.
+- No new dependency if it can be avoided.
+- No boilerplate nobody asked for.
+- Deletion over addition. Boring over clever. Fewest files possible (inside a module folder, the Clean Code Rules' Module Layout section below decides the files).
+- Question complex requests: "Do you actually need X, or does Y cover it?"
+- Pick the edge-case-correct option when two stdlib approaches are the same size, lazy means less code, not the flimsier algorithm.
+- Mark intentional simplifications with a `ponytail:` comment. If the shortcut has a known ceiling (global lock, O(n²) scan, naive heuristic), the comment names the ceiling and the upgrade path.
+
+Not lazy about: input validation at trust boundaries, error handling that prevents data loss, security, accessibility, the calibration real hardware needs (the platform is never the spec ideal, a clock drifts, a sensor reads off), anything explicitly requested. Lazy code without its check is unfinished: non-trivial logic leaves ONE runnable check behind, the smallest thing that fails if the logic breaks (an assert-based demo/self-check or one small test file; no frameworks, no fixtures). Trivial one-liners need no test.
+
 # Clean Code Rules for AI Code Generation
 
 Write code a human can read top to bottom without jumping around.
-When these rules conflict with ponytail.md or Karpathy.md (simplicity, no unrequested abstractions), those win.
+When the Clean Code rules in this section conflict with the Ponytail (above) or Karpathy (below) rules (simplicity, no unrequested abstractions), those win.
+Exception: inside a module folder, the Module Layout section below wins over "fewest files possible".
 
 ## Meaningful Names
 - Use intention-revealing names that explain why something exists
@@ -28,13 +54,21 @@ Before applying this section, check both:
 2. The code belongs to one of those modules (not a standalone script in `scripts/`, a test, or a config)
 
 Both yes → follow the rules below. Otherwise (one-off script, snippet, exercise, quick tool, or unsure)
-→ skip this section entirely and write ONE file. Never create folders, `types.ts`, or helper files
-just to satisfy these rules.
+→ skip this section entirely and write ONE file: outside a module folder, never create folders,
+`types.ts`, or helper files just to satisfy these rules.
 
 - Each module folder has exactly one main file. All main functions (including API routes) live there.
   Name: follow the project's existing convention (e.g., `routes.ts`); if there is none, use `index.ts`
   in TypeScript, and in Python a file named after the module, with `__init__.py` only re-exporting it
+- The main file holds only main functions: routes and the functions other modules call, so a reviewer
+  can follow the module's flow by reading the main file alone. Every private function goes in a helper
+  file, even when it is used only once. This decides where a function lives, not whether to extract
+  one: "Abstraction: Less Is More" still decides that
 - Every other file in the folder is a helper file, called only from within the same module
+- Group helper files by concern and name them after it (`usage.ts`, `json-format.ts`),
+  never one catch-all `helpers.ts`
+- Constants, schemas, and prompt text move with the helper that uses them
+- A module with no private functions stays a single file
 - Calls go one way: main → helper → lower-level helper. Never call back up, no mutual calls between
   helpers at the same level (move shared code one level down), max 2-3 levels deep
 - Helpers never import the main file. Shared types go in `types.ts` (Python: `models.py`)
@@ -63,11 +97,14 @@ just to satisfy these rules.
 
   // Good
   type CodeCheck = {
-    lockedUntil: Date | null;
-    owner: CodeOwner | undefined;
+      lockedUntil: Date | null;
+      owner: CodeOwner | undefined;
   };
   ```
 - Line length: aim for 100 characters, hard limit 120
+- Indentation: 4 spaces per level in every language (Python, C/C++, JS/TS, ...), never tab
+  characters. If an existing project's formatter config (`.editorconfig`, Biome, Prettier,
+  clang-format) sets something else, follow the project
 
 ## Blank Lines: Split Code Into Paragraphs
 Blank lines show which comment belongs to which block. Formatters keep blank lines and collapse
@@ -85,18 +122,18 @@ repeated ones, but never add them, so add them yourself:
 Example:
 ```ts
 function applyDiscount(order: Order, code: string): number {
-  if (!order.items.length) {
-    throw new Error(`Order ${order.id} has no items`);
-  }
+    if (!order.items.length) {
+        throw new Error(`Order ${order.id} has no items`);
+    }
 
-  const subtotal = sumPrices(order.items);
-  const discount = lookupDiscount(code);
+    const subtotal = sumPrices(order.items);
+    const discount = lookupDiscount(code);
 
-  // Discounts never push the total below zero
-  const total = Math.max(subtotal - discount, 0);
+    // Discounts never push the total below zero
+    const total = Math.max(subtotal - discount, 0);
 
-  logger.info(`Order ${order.id}: ${subtotal} -> ${total}`);
-  return total;
+    logger.info(`Order ${order.id}: ${subtotal} -> ${total}`);
+    return total;
 }
 ```
 
@@ -166,3 +203,70 @@ Applies when the user says to use Bun, or the project has `bun.lock` / `bunfig.t
 
 **Core Philosophy**: Code is read far more than it is written. Optimize for a reader going top to bottom:
 simple, spaced out, and no more abstraction than the problem needs.
+
+# Karpathy behavioral guidelines
+
+Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+
+## 1. Think Before Coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them - don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+## 2. Simplicity First
+
+**Minimum code that solves the problem. Nothing speculative.**
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+- Use some blank lines and some spaces in the code to make the code easy-to-read is prefered.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+## 3. Surgical Changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it - don't delete it.
+
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request.
+
+## 4. Goal-Driven Execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+---
+
+**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
