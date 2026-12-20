@@ -8,6 +8,11 @@ Personal Claude Code skills and rules I use daily.
 Task-specific instructions Claude loads when a request matches. To use one, copy its folder into `~/.claude/skills/`.
 
 - **[review-levels](skills/review-levels/SKILL.md)** — Splits a review of backend code into three levels so you read only what matters, after an agent has swept all of the code once (at build time if you built it through your own process, otherwise first): level 1 files you read yourself against your design, level 2 behaviour you pin down as "this input → this result" so it becomes tests, and level 3 that an agent reviews alone. It works per file, never per line, proposes the split in chat first so you can move files between levels, then builds one picture-first page: a file map coloured by level with a short read list under each must-read file, a diagram of what modules call on each other, and one short section per level. It only makes the plan; how the levels are carried out is up to you. User-invoked only (`/review-levels`).
+- **myflow** — My own development flow, in four skills. The user types each command that starts a decision.
+  - **[myflow](skills/myflow/SKILL.md)** — Entry point: reads where the project stands, discusses the wish, and says which myflow command to type next. It never starts a step itself. User-invoked only (`/myflow`).
+  - **[myflow-project](skills/myflow-project/SKILL.md)** — Step 1: turns a topic into one short concept document and an ordered list of stages, one core function per stage, and updates them later. User-invoked only (`/myflow-project`).
+  - **[myflow-stage](skills/myflow-stage/SKILL.md)** — Step 2: at the start of a stage, designs the architecture with the user, splits the core function into pull requests and orders them in waves; at the end, runs the stage check. User-invoked only (`/myflow-stage`).
+  - **[myflow-pr](skills/myflow-pr/SKILL.md)** — Step 3: builds one pull request test-first with three separate subagents (tests, code, verify), loops until nothing real is left, then opens the PR for the user to review and merge (`/myflow-pr`).
 
 ## Rules
 
