@@ -1,9 +1,13 @@
 # general-use-agent-settings
-Personal Claude Code skills and rules I use daily.
+Personal agent skills and rules I use daily, one folder per tool.
 
 > **Heads up: this repo changes frequently.** These skills and rules reflect my personal habits and workflows, and AI models keep improving. They may be modified, added, or retired at any time as my usage evolves and as models make some of them unnecessary.
 
-## Skills
+## Claude Code (`claude/`)
+
+What I use with Claude Code. The folder mirrors `~/.claude/`.
+
+### Skills
 
 Task-specific instructions Claude loads when a request matches. To use one, copy its folder into `~/.claude/skills/`.
 
@@ -14,7 +18,7 @@ Task-specific instructions Claude loads when a request matches. To use one, copy
   - **[myflow-stage](claude/skills/myflow-stage/SKILL.md)** — Step 2: at the start of a stage, designs the architecture with the user, splits the core function into pull requests and orders them in waves; at the end, runs the stage check. User-invoked only (`/myflow-stage`).
   - **[myflow-pr](claude/skills/myflow-pr/SKILL.md)** — Step 3: builds one pull request test-first with three separate subagents (tests, code, verify), loops until nothing real is left, then opens the PR for the user to review and merge (`/myflow-pr`).
 
-## Rules
+### Rules
 
 Global instructions Claude Code loads in every project. To use one, copy it into `~/.claude/rules/`.
 
