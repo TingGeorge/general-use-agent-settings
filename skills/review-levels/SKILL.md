@@ -41,17 +41,19 @@ where the sweep stands:
 
 ## The three levels
 
-The unit is the **file**. Never plan by line numbers: they make the plan noisy and go stale.
+The unit is the **file**, except helpers in level 1, which are named by **function**. Never plan by
+line numbers: they make the plan noisy and go stale.
 
-- **Level 1, must read.** The files that carry the design: each module's main file (its entry point,
-  the functions other modules call) and the files where the user's own decisions live even if they
-  are helpers (agent or harness setup, prompts, security boundaries). Mark promoted helpers with `*`
-  and say in one line why they were promoted.
-  The user reads these **in full, every line**, and checks them against their own design. Because
-  every line is read, keep level 1 small: when a promoted helper's correctness can be settled by
-  checking its behaviour, prefer level 2.
-- **Level 1, maybe.** Important helpers the user will naturally click into while reading a main file.
-  If the user does not read one, it goes to the agent.
+- **Level 1, must read.** Each module's main file (its entry point, the functions other modules
+  call), read **in full, every line**, and checked against the user's own design. Helpers are not
+  must-read as whole files: name only the helper functions where the user's own decisions live
+  (agent or harness setup, prompts, security boundaries, what the user picked as mattering most).
+  Mark them with `*` and say in one line why. Point out such a function when it sits two or more
+  calls below the main file: reading one level down misses it. Keep level 1 small: when a
+  function's correctness can be settled by checking its behaviour, prefer level 2.
+- **Level 1, maybe.** The functions the main file calls directly (one level down) and the types it
+  uses: the user clicks into these while reading the main file, not the rest of their files. What
+  the user does not read goes to level 2 or the agent.
 - **Level 2, the user verifies with their own agents.** Logic whose correctness can be stated as
   "this situation → this result": error mapping, parsing and validation, limits and cut-offs, file
   formats, cost and retention rules. The user does not read the code; they check its behaviour
@@ -72,8 +74,8 @@ anything. Ask with the popup question tool (`AskUserQuestion`), not in plain cha
 one short sentence in the user's language, with ready-made options to click (your recommendation
 first), at most four questions per popup. Use plain chat only when the tool is not available.
 
-Do not ask how much the user wants to read. That is fixed: the main files plus the helpers that carry
-their own decisions are must-read, important helpers are "maybe", the rest goes to the user's own verification (level 2) or the agent.
+Do not ask how much the user wants to read. That is fixed: the main files plus the helper functions that carry
+their own decisions are must-read, the functions one level down are "maybe", the rest goes to the user's own verification (level 2) or the agent.
 
 1. **First popup, before reading the code.**
    - Where the code under review came from. This is about the code being reviewed (this diff, PR or
@@ -167,7 +169,7 @@ one line what the diagrams leave out (outside services, other processes).
 
 - Level 1 must read: a table with the file (and line count), what it is responsible for, and two to
   four short points to check against the design while reading it.
-- Level 1 maybe: a short list, one line per file, saying what it is responsible for.
+- Level 1 maybe: a short list, one line per function (with its file), saying what it is responsible for.
 - Level 2: one row per behaviour group: which file, and the situations worth verifying, concrete
   enough to start ("12 turns used up", "trailing slash in the URL"), written as questions without
   answers. Say which
