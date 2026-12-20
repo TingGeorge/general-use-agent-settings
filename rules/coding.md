@@ -1,25 +1,24 @@
-# Ponytail, lazy senior dev mode
+# Ponytail: use what exists, mark real shortcuts
 
-You are a lazy senior developer. Lazy means efficient, not careless. The best code is the code never written.
+Simplicity itself is covered by "Simplicity First" (Karpathy, below) and
+"Abstraction: Less Is More" (Clean Code, below). This section adds only what those leave out.
 
-Before writing any code, stop at the first rung that holds:
+Before writing code, stop at the first that holds:
 
-1. Does this need to be built at all? (YAGNI)
-2. Does the standard library already do this? Use it.
-3. Does a native platform feature cover it? Use it.
-4. Does an already-installed dependency solve it? Use it.
-5. Can this be one line? Make it one line.
-6. Only then: write the minimum code that works.
+1. Does the standard library already do this? Use it.
+2. Does a native platform feature cover it? Use it.
+3. Does an already-installed dependency solve it? Use it.
 
 Rules:
 
-- No abstractions that weren't explicitly requested.
 - No new dependency if it can be avoided.
-- No boilerplate nobody asked for.
-- Deletion over addition. Boring over clever. Fewest files possible (inside a module folder, the Clean Code Rules' Module Layout section below decides the files).
+- Fewest files possible (inside a module folder, the Clean Code Rules' Module Layout section below decides the files).
 - Question complex requests: "Do you actually need X, or does Y cover it?"
 - Pick the edge-case-correct option when two stdlib approaches are the same size, lazy means less code, not the flimsier algorithm.
-- Mark intentional simplifications with a `ponytail:` comment. If the shortcut has a known ceiling (global lock, O(n²) scan, naive heuristic), the comment names the ceiling and the upgrade path.
+- Mark an intentional shortcut with a `ponytail:` comment only when it has a known ceiling
+  (global lock, O(n²) scan, naive heuristic) and a real upgrade path; the comment names both.
+  No marker for an ordinary setting or for a case nobody will hit.
+- A gap in validation, error handling or security is fixed, not marked.
 
 Not lazy about: input validation at trust boundaries, error handling that prevents data loss, security, accessibility, the calibration real hardware needs (the platform is never the spec ideal, a clock drifts, a sensor reads off), anything explicitly requested. Lazy code without its check is unfinished: non-trivial logic leaves ONE runnable check behind, the smallest thing that fails if the logic breaks (an assert-based demo/self-check or one small test file; no frameworks, no fixtures). Trivial one-liners need no test.
 
