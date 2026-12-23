@@ -180,7 +180,13 @@ function applyDiscount(order: Order, code: string): number {
 
 ### TypeScript / JavaScript
 - `const` by default, `let` only when reassigned, never `var`
-- Use `async`/`await` over `.then()` chains
+- Async code is `async`/`await` only: never `.then()`, `.catch()` or `.finally()` on a promise, in app
+  code and in tests alike. Errors go in `try`/`catch`/`finally`
+- No promise chaining as a pattern either, e.g. a queue built as `last = last.then(next)`: write it as
+  an `async` function that `await`s the previous step
+- Do not wrap things in `new Promise((resolve, reject) => ...)`. Only when there is truly nothing to
+  `await` (a callback-only API, a lock another call releases) use `Promise.withResolvers()` and keep
+  the `resolve` call plain and visible, never chained
 - Prefer `type`/plain objects over classes for data; avoid `any` (use `unknown` and narrow)
 - Use optional chaining `?.` for genuinely optional data, not to silence errors
 - Always use braces for `if`/`else`, even single-line bodies
