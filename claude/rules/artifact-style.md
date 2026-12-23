@@ -17,6 +17,8 @@ built. A project's own instructions win when they conflict with this file.
 - 3Blue1Brown-like: calm, clean, a few strong colours on a light background.
 - Light theme only, even when the device is in dark mode: set `color-scheme: light`, give `body` an
   explicit light background, and add no dark-mode tokens.
+- Background is a soft warm off-white, never white or near-white (too bright): page `#F5F2EA`, frames
+  inside diagrams `#FAF8F3`, neutral boxes `#EBE7DD`, divider lines `#DED8CB`.
 - Static: no animation.
 - Page text in the language I am using in the conversation (Traditional Chinese when it is Chinese),
   in plain everyday words. Labels inside diagrams are short English.
